@@ -13,10 +13,10 @@ type Job = {
 const jobs: Job[] = [
   {
     company: "Uber",
-    role: "Lead Software Engineer",
+    role: "Senior Software Engineer",
     dates: "2022 to present",
     blurbs: [
-      "Started in Uber's global payments platform, expanding international payment method coverage and refining onboarding flows to drive growth across emerging markets.",
+      "Joined Uber on the global payments team, adding international payment methods and refining onboarding flows to drive growth across emerging markets.",
       "Currently leading development of internal operational tooling around maps experiences and core maps SDK development, architecting cross-platform frameworks that power map-based experiences for 100M+ daily active users across mobile and web.",
     ],
   },
@@ -31,13 +31,61 @@ const jobs: Job[] = [
   {
     company: "The Onion",
     parent: "Gizmodo Media Group",
-    role: "Senior Software Engineer",
+    role: "Software Engineer",
     dates: "2017 to 2019",
     blurbs: [
       "Architected modernization strategy for the Kinja platform's frontend, serving millions of daily readers across The Onion, Gizmodo and its sister sites. Transitioned legacy Scala services to scalable Node.js microservices and React.",
     ],
   },
 ];
+
+const JobEntry = component$<{ job: Job; index: number }>(({ job, index }) => {
+  const open = useSignal(false);
+  const id = `blurbs-${index}`;
+
+  return (
+    <li
+      class={{ entry: true, open: open.value }}
+      data-rank={index + 1}
+      style={{ "--i": index }}
+      onClick$={() => (open.value = !open.value)}
+    >
+      <div
+        class="entry-head"
+        role="button"
+        tabIndex={0}
+        aria-expanded={open.value}
+        aria-controls={id}
+        onKeyDown$={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            open.value = !open.value;
+          }
+        }}
+      >
+        <div>
+          <h2>
+            {job.company}
+            {job.parent && <small class="parent">({job.parent})</small>}
+          </h2>
+          <p class="meta">
+            {job.role} · {job.dates}
+          </p>
+        </div>
+      </div>
+      <div class="body">
+        <div id={id} class={{ blurbs: true, open: open.value }}>
+          {job.blurbs.map((text) => (
+            <p class="blurb" key={text}>
+              {text}
+            </p>
+          ))}
+        </div>
+        <span class="chevron" aria-hidden="true" />
+      </div>
+    </li>
+  );
+});
 
 export default component$(() => {
   const hero = useSignal<HTMLElement>();
@@ -79,29 +127,7 @@ export default component$(() => {
 
       <ol class="entries" aria-label="Experience">
         {jobs.map((job, i) => (
-          <li
-            class="entry"
-            key={job.company}
-            data-rank={i + 1}
-            style={{ "--i": i }}
-          >
-            <div>
-              <h2>
-                {job.company}
-                {job.parent && <small class="parent">({job.parent})</small>}
-              </h2>
-              <p class="meta">
-                {job.role} · {job.dates}
-              </p>
-            </div>
-            <div class="blurbs">
-              {job.blurbs.map((text) => (
-                <p class="blurb" key={text}>
-                  {text}
-                </p>
-              ))}
-            </div>
-          </li>
+          <JobEntry key={job.company} job={job} index={i} />
         ))}
       </ol>
 
